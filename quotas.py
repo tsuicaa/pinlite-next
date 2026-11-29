@@ -3,8 +3,8 @@ import os
 from sqlalchemy import func, select
 from models import Media, Pin, User
 
-PIN_LIMIT = int(os.environ.get("PIN_LIMIT", "1000"))
-UPLOAD_LIMIT = int(os.environ.get("UPLOAD_LIMIT_BYTES", str(250 * 1024 * 1024)))
+PIN_LIMIT = int(os.environ.get("PIN_LIMIT", "10000"))
+UPLOAD_LIMIT = int(os.environ.get("UPLOAD_LIMIT_BYTES", str(2500 * 1024 * 1024)))
 
 class QuotaExceeded(ValueError):
     pass

@@ -161,6 +161,10 @@
         image.alt = selected.name;
         filename.textContent = selected.name;
 
+        image.addEventListener("error", () => {
+            image.hidden = true;
+        }, {once: true});
+
         preview.append(image, filename);
     }
 
@@ -180,11 +184,6 @@
         }
 
         const selected = files[0];
-
-        if (!["image/jpeg", "image/png", "image/webp"].includes(selected.type)) {
-            status.textContent = "Accepted formats are JPEG, PNG, WebP";
-            return;
-        }
 
         if (selected.size > 10 * 1024 * 1024) {
             status.textContent = "Maximum image size is 10 MB";
@@ -281,40 +280,7 @@
     });
 
     async function convertImage(file) {
-        if (
-            file.type === "image/jpeg"
-            || typeof createImageBitmap !== "function"
-        ) {
-            return file;
-        }
-
-        const bitmap = await createImageBitmap(file);
-        const canvas = document.createElement("canvas");
-
-        try {
-            if (bitmap.width * bitmap.height > 20_000_000) {
-                throw new Error("Image must be at most 20 megapixels");
-            }
-
-            canvas.width = bitmap.width;
-            canvas.height = bitmap.height;
-
-            const context = canvas.getContext("2d");
-            if (!context) return file;
-
-            context.drawImage(bitmap, 0, 0);
-
-            const blob = await new Promise(resolve => {
-                canvas.toBlob(resolve, "image/jpeg", 0.85);
-            });
-
-            if (!blob || blob.type !== "image/jpeg") return file;
-
-            return new File([blob], "image.jpeg", { type: "image/jpeg" });
-        } finally {
-            bitmap.close();
-            canvas.width = canvas.height = 0;
-        }
+        return file;
     }
 
     function uploadImage(body, onProgress, onFinishing) {

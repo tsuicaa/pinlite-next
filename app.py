@@ -1130,7 +1130,7 @@ def create_uploaded_pin():
         return jsonify(error=str(error)), 400
 
     identifier = uuid4().hex
-    image_key = f"images/{identifier}.jpg"
+    image_key = f"images/{identifier}.{prepared['extension']}"
     thumbnail_key = f"thumbnails/{identifier}.jpg"
     keys = [image_key, thumbnail_key]
 
@@ -1148,7 +1148,7 @@ def create_uploaded_pin():
             except ValueError as error:
                 return jsonify(error=str(error)), 400
 
-            put_image(image_key, prepared["image"])
+            put_image(image_key, prepared["image"], content_type=prepared["mime_type"])
             put_image(thumbnail_key, prepared["thumbnail"])
 
             media = Media(
@@ -1640,11 +1640,11 @@ def import_pinterest_section():
                             break
 
                         identifier = uuid4().hex
-                        image_key = f"images/{identifier}.jpg"
+                        image_key = f"images/{identifier}.{prepared['extension']}"
                         thumbnail_key = f"thumbnails/{identifier}.jpg"
                         written_keys.extend([image_key, thumbnail_key])
 
-                        put_image(image_key, prepared["image"])
+                        put_image(image_key, prepared["image"], content_type=prepared["mime_type"])
                         put_image(thumbnail_key, prepared["thumbnail"])
 
                         media = Media(

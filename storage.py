@@ -24,12 +24,12 @@ def image_url(key):
         ExpiresIn=900,
     )
 
-def put_image(key, body):
+def put_image(key, body, content_type="image/jpeg"):
     client.put_object(
         Bucket=bucket,
         Key=key,
         Body=body,
-        ContentType="image/jpeg"
+        ContentType=content_type,
     )
 
 def delete_images(keys):
