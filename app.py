@@ -58,6 +58,7 @@ def serialize_pin(pin, media):
             else media_url(media.object_key)
         ),
         "thumbnail": media_url(media.thumbnail_key),
+        "animated_thumbnail": media_url(media.animated_thumbnail_key),
         "mime_type": media.mime_type,
         "width": media.width,
         "height": media.height,
@@ -1132,7 +1133,14 @@ def create_uploaded_pin():
     identifier = uuid4().hex
     image_key = f"images/{identifier}.{prepared['extension']}"
     thumbnail_key = f"thumbnails/{identifier}.jpg"
+    animated_thumbnail_key = (
+        f"thumbnails/{identifier}.webp"
+        if prepared["animated_thumbnail"] is not None
+        else None
+    )
     keys = [image_key, thumbnail_key]
+
+    if animated_thumbnail_key: keys.append(animated_thumbnail_key)
 
     try:
         with Session.begin() as db:
@@ -1151,10 +1159,14 @@ def create_uploaded_pin():
             put_image(image_key, prepared["image"], content_type=prepared["mime_type"])
             put_image(thumbnail_key, prepared["thumbnail"])
 
+            if animated_thumbnail_key:
+                put_image(animated_thumbnail_key, prepared["animated_thumbnail"], content_type="image/webp")
+
             media = Media(
                 storage_kind="hosted",
                 object_key=image_key,
                 thumbnail_key=thumbnail_key,
+                animated_thumbnail_key=animated_thumbnail_key,
                 mime_type=prepared["mime_type"],
                 width=prepared["width"],
                 height=prepared["height"],
@@ -1231,7 +1243,7 @@ def cleanup_media(apply):
             if media.storage_kind == "hosted":
                 delete_images([
                     key
-                    for key in (media.object_key, media.thumbnail_key)
+                    for key in (media.object_key, media.thumbnail_key, media.animated_thumbnail_key)
                     if key
                 ])
 
@@ -1642,15 +1654,26 @@ def import_pinterest_section():
                         identifier = uuid4().hex
                         image_key = f"images/{identifier}.{prepared['extension']}"
                         thumbnail_key = f"thumbnails/{identifier}.jpg"
+                        animated_thumbnail_key = (
+                            f"thumbnails/{identifier}.webp"
+                            if prepared["animated_thumbnail"] is not None
+                            else None
+                        )
                         written_keys.extend([image_key, thumbnail_key])
+
+                        if animated_thumbnail_key: written_keys.append(animated_thumbnail_key)
 
                         put_image(image_key, prepared["image"], content_type=prepared["mime_type"])
                         put_image(thumbnail_key, prepared["thumbnail"])
+
+                        if animated_thumbnail_key:
+                            put_image(animated_thumbnail_key, prepared["animated_thumbnail"], content_type="image/webp")
 
                         media = Media(
                             storage_kind="hosted",
                             object_key=image_key,
                             thumbnail_key=thumbnail_key,
+                            animated_thumbnail_key=animated_thumbnail_key,
                             mime_type=prepared["mime_type"],
                             width=prepared["width"],
                             height=prepared["height"],

@@ -58,7 +58,11 @@ function renderPin(pin) {
     image.loading = 'lazy';
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
-    image.src = pin.thumbnail || pin.image;
+    image.dataset.staticThumbnail = pin.thumbnail || pin.image;
+    if (pin.animated_thumbnail) {
+        image.dataset.animatedThumbnail = pin.animated_thumbnail;
+    }
+    applyCardAnimation(image);
     image.addEventListener('error', () => { image.classList.add('failed'); image.alt = 'Image unavailable'; });
     const title = document.createElement('p');
     title.textContent = pin.title;
@@ -587,4 +591,20 @@ const relatedObserver = new IntersectionObserver(entries => {
         }
     }
 }, { rootMargin: "0px 0px 600px 0px" });
+
+function applyCardAnimation(image) {
+    const animate = document.documentElement.dataset.animateFeeds === "true";
+
+    image.src = animate && image.dataset.animatedThumbnail
+        ? image.dataset.animatedThumbnail
+        : image.dataset.staticThumbnail;
+}
+
+document.addEventListener("feed-animation-change", () => {
+    document.querySelectorAll(
+        "#grid img[data-static-thumbnail], " +
+        "#related-grid img[data-static-thumbnail]"
+    ).forEach(applyCardAnimation);
+});
+
 showRoute();

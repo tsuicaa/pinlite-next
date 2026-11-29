@@ -20,6 +20,47 @@ ANIMATED_FORMATS = {
     "WEBP": ("webp", "image/webp"),
 }
 
+def prepare_animated_thumbnail(data):
+    frames = []
+    durations = []
+
+    with Image.open(BytesIO(data)) as original:
+        source_format = original.format
+        loop = original.info.get("loop")
+        first_frame = 1 if original.info.get("default_image", False) else 0
+
+        for index in range(first_frame, original.n_frames):
+            original.seek(index)
+            original.load()
+
+            frame = ImageOps.exif_transpose(original).convert("RGBA")
+            frame.thumbnail((480, 480))
+            frame.info.clear()
+
+            frames.append(frame)
+            durations.append(int(original.info.get("duration", 100)))
+
+    if loop is None:
+        webp_loop = 1
+    elif source_format == "GIF" and loop != 0:
+        webp_loop = min(int(loop) + 1, 65535)
+    else:
+        webp_loop = int(loop)
+
+    output = BytesIO()
+    frames[0].save(
+        output,
+        format="WEBP",
+        save_all=True,
+        append_images=frames[1:],
+        duration=durations,
+        loop=webp_loop,
+        quality=75,
+        method=4,
+    )
+
+    result = output.getvalue()
+    return result if len(result) <= 2 * 1024 * 1024 else None
 
 def prepare_image(file):
     data = file.read(MAX_BYTES + 1)
@@ -114,9 +155,12 @@ def prepare_image(file):
     small = BytesIO()
     thumbnail.save(small, format="JPEG", quality=75)
 
+    animated_thumbnail = (prepare_animated_thumbnail(data) if animated else None)
+
     return {
         "image": full_image,
         "thumbnail": small.getvalue(),
+        "animated_thumbnail": animated_thumbnail,
         "width": image.width,
         "height": image.height,
         "mime_type": mime_type,
