@@ -88,6 +88,7 @@ class Media(Base):
         Text, unique=True
     )
     thumbnail_key: Mapped[str | None] = mapped_column(Text)
+    animated_thumbnail_key: Mapped[str | None] = mapped_column(Text)
     discovery_labels: Mapped[str | None] = mapped_column(Text)
     discovery_labels_model: Mapped[str | None] = mapped_column(Text)
     wd_labels: Mapped[str | None] = mapped_column(Text)
