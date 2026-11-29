@@ -11,6 +11,8 @@ let cursor = null;
 
 let feedPath = null;
 let feedController = null;
+let feedFailed = false;
+let relatedFailed = false;
 
 function resetFeed() {
     feedObserver.disconnect();
@@ -18,6 +20,7 @@ function resetFeed() {
     feedController = null;
     feedPath = null;
     cursor = null;
+    feedFailed = false;
     cards.clear();
     grid.replaceChildren();
     $("heading").textContent = "";
@@ -87,9 +90,9 @@ function renderPin(pin) {
 async function loadPins() {
     if (feedController || !feedPath) return;
 
+    feedFailed = false;
     feedObserver.disconnect();
     loadMore.hidden = true;
-    let loaded = false;
     const controller = new AbortController();
     feedController = controller;
     loadMore.disabled = true;
@@ -123,10 +126,10 @@ async function loadPins() {
         if (selectingPins) updateBulkControls();
         cursor = data.next_cursor;
 
-        loaded = true;
         status.textContent = grid.childElementCount ? "" : "No pins yet";
     } catch (error) {
         if (!controller.signal.aborted) {
+            feedFailed = true;
             status.textContent = error.message;
             loadMore.hidden = false;
         }
@@ -134,9 +137,7 @@ async function loadPins() {
         if (feedController === controller) {
             feedController = null;
             loadMore.disabled = false;
-            if (loaded && cursor && !grid.hidden) {
-                feedObserver.observe($("sentinel"));
-            }
+            updateFeedPagination();
         }
     }
 }
@@ -352,6 +353,7 @@ function resetRelated() {
     relatedController?.abort();
     relatedController = null;
     relatedCursor = null;
+    relatedFailed = false;
     relatedGrid.replaceChildren();
     relatedSection.hidden = true;
     relatedMore.hidden = true;
@@ -362,9 +364,9 @@ function resetRelated() {
 async function loadRelated(pinId) {
     if (relatedController) return;
 
+    relatedFailed = false;
     relatedObserver.disconnect();
     relatedMore.hidden = true;
-    let loaded = false;
     const controller = new AbortController();
     relatedController = controller;
     relatedMore.disabled = true;
@@ -387,9 +389,10 @@ async function loadRelated(pinId) {
         relatedCursor = result.next_cursor;
         relatedSection.hidden =
             !relatedGrid.childElementCount && !relatedCursor;
-        loaded = true;
     } catch {
         if (!controller.signal.aborted) {
+            
+            relatedFailed = true;
             relatedSection.hidden = false;
             relatedStatus.textContent = "Can't load related pins";
             relatedMore.hidden = false;
@@ -398,9 +401,7 @@ async function loadRelated(pinId) {
         if (relatedController === controller) {
             relatedController = null;
             relatedMore.disabled = false;
-            if (loaded && relatedCursor && !relatedSection.hidden) {
-                relatedObserver.observe($("related-sentinel"));
-            }
+            updateRelatedPagination();
         }
     }
 }
@@ -569,7 +570,7 @@ setupMasonry(relatedGrid);
 setupMasonry(grid);
 const feedObserver = new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting)) {
-        if (cursor && !grid.hidden && !feedController) {
+        if (infiniteScrollEnabled() && !feedFailed && cursor && !grid.hidden && !feedController) {
             feedObserver.disconnect();
             loadPins();
         }
@@ -580,12 +581,7 @@ const relatedObserver = new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting)) {
         const pinId = new URLSearchParams(location.search).get("pin");
 
-        if (
-            pinId
-            && relatedCursor
-            && !relatedSection.hidden
-            && !relatedController
-        ) {
+        if (infiniteScrollEnabled() && !relatedFailed && pinId && relatedCursor && !relatedSection.hidden && !relatedController) {
             relatedObserver.disconnect();
             loadRelated(pinId);
         }
@@ -605,6 +601,51 @@ document.addEventListener("feed-animation-change", () => {
         "#grid img[data-static-thumbnail], " +
         "#related-grid img[data-static-thumbnail]"
     ).forEach(applyCardAnimation);
+});
+
+function infiniteScrollEnabled() {
+    return document.documentElement.dataset.infiniteScroll !== "false";
+}
+
+function updateFeedPagination() {
+    feedObserver.disconnect();
+    loadMore.hidden = true;
+    loadMore.textContent = feedFailed ? "Retry" : "Load more";
+
+    if (grid.hidden || !feedPath || feedController) return;
+
+    if (feedFailed) {
+        loadMore.hidden = false;
+    } else if (cursor) {
+        if (infiniteScrollEnabled()) {
+            feedObserver.observe($("sentinel"));
+        } else {
+            loadMore.hidden = false;
+        }
+    }
+}
+
+function updateRelatedPagination() {
+    relatedObserver.disconnect();
+    relatedMore.hidden = true;
+    relatedMore.textContent = relatedFailed ? "Retry" : "Load more";
+
+    if (relatedSection.hidden || relatedController) return;
+
+    if (relatedFailed) {
+        relatedMore.hidden = false;
+    } else if (relatedCursor) {
+        if (infiniteScrollEnabled()) {
+            relatedObserver.observe($("related-sentinel"));
+        } else {
+            relatedMore.hidden = false;
+        }
+    }
+}
+
+document.addEventListener("infinite-scroll-change", () => {
+    updateFeedPagination();
+    updateRelatedPagination();
 });
 
 showRoute();

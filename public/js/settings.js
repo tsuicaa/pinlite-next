@@ -48,4 +48,31 @@
             localStorage.setItem(animationKey, String(animateFeeds.checked));
         } catch {}
     });
+
+    const infiniteScroll = document.getElementById("infinite-scroll");
+    const infiniteScrollKey = "pinlite-next.infinite-scroll";
+
+    try {
+        infiniteScroll.checked =
+            localStorage.getItem(infiniteScrollKey) !== "false";
+    } catch {}
+
+    function applyInfiniteScroll() {
+        document.documentElement.dataset.infiniteScroll =
+            String(infiniteScroll.checked);
+        document.dispatchEvent(new Event("infinite-scroll-change"));
+    }
+
+    applyInfiniteScroll();
+
+    infiniteScroll.addEventListener("change", () => {
+        applyInfiniteScroll();
+
+        try {
+            localStorage.setItem(
+                infiniteScrollKey,
+                String(infiniteScroll.checked),
+            );
+        } catch {}
+    });
 })();
