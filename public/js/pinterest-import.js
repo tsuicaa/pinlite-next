@@ -89,6 +89,28 @@
         }
     }
 
+    function waitForPageRetry(message, added, signal) {
+        if (stopping || signal.aborted) return Promise.resolve(false);
+
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.textContent = "Retry this page";
+        status.replaceChildren(`${message}. ${added} pins saved. `, retry);
+
+        return new Promise(resolve => {
+            const listeners = new AbortController();
+            const finish = shouldRetry => {
+                listeners.abort();
+                resolve(shouldRetry);
+            };
+            const options = { signal: listeners.signal };
+
+            retry.addEventListener("click", () => finish(true), options);
+            stop.addEventListener("click", () => finish(false), options);
+            signal.addEventListener("abort", () => finish(false), options);
+        });
+    }
+
     form.addEventListener("submit", async event => {
         event.preventDefault();
         if (request) return;
@@ -272,7 +294,14 @@
                     });
 
                     if (!response.ok) {
-                        throw new Error(page.error || "Could not import this page");
+                        const message = page.error || "Could not import this page";
+                        if (response.status === 502 && page.error) {
+                            if (!await waitForPageRetry(message, added, controller.signal)) {
+                                break importFeeds;
+                            }
+                            continue;
+                        }
+                        throw new Error(message);
                     }
 
                     added += page.added;

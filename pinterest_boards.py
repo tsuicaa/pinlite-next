@@ -1,12 +1,15 @@
 import json
+import logging
 import re
 import time
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit, quote, unquote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from images import prepare_image
 
 
 BASE = "https://www.pinterest.com"
+logger = logging.getLogger(__name__)
 
 
 class BoardURLError(ValueError):
@@ -97,8 +100,11 @@ def resource(name, source, options):
         "X-Pinterest-Source-Url": source,
     })
 
+    started = time.monotonic()
+    status = None
     try:
         with build_opener(NoRedirect).open(request, timeout=6) as response:
+            status = response.status
             body = response.read(5_000_001)
 
         if len(body) > 5_000_000:
@@ -122,7 +128,27 @@ def resource(name, source, options):
                 bookmark = bookmarks[0]
 
         return data, bookmark
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+    except (BoardPreviewError, OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        if isinstance(error, HTTPError):
+            status = error.code
+        if isinstance(error, BoardPreviewError):
+            detail = str(error)
+        else:
+            cause = error.reason if isinstance(error, URLError) and not isinstance(error, HTTPError) else error
+            detail = type(cause).__name__
+            if isinstance(cause, OSError) and cause.errno is not None:
+                detail += f" (errno {cause.errno})"
+
+        logger.warning(
+            "Pinterest resource failed resource=%s request=%s status=%s elapsed_ms=%.0f error=%s",
+            name,
+            "continuation" if options.get("bookmarks") else "initial",
+            status,
+            (time.monotonic() - started) * 1000,
+            detail,
+        )
+        if isinstance(error, BoardPreviewError):
+            raise
         raise BoardPreviewError("Could not read the board from Pinterest") from error
 
 
