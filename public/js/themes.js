@@ -8,6 +8,7 @@
     parchment: '/static/themes/parchment.css',
     ao3: '/static/themes/ao3.css',
     geocities: '/static/themes/geocities.css',
+    'og-xbox': '/static/themes/og-xbox.css',
   };
 
   let selected = 'classic';

@@ -1,0 +1,365 @@
+@font-face {
+  font-family: "Xbox Book";
+  src: url("../fonts/xbox-book.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Xbox Display";
+  src: url("../fonts/xbox.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  scroll-padding-top: 7rem;
+  --xbox-text: #eaffd6;
+  --xbox-green: #c9ff4a;
+  --xbox-border: #70a737;
+  --xbox-surface: #12240a;
+  --xbox-control: #203b10;
+}
+
+body {
+  margin: 0;
+  background-color: #071005;
+  color: var(--xbox-text);
+  font-family: "Xbox Book", system-ui, sans-serif;
+  font-synthesis-weight: none;
+  isolation: isolate;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at center, #071005 8%, #071005cc 25%, transparent 65%),
+    radial-gradient(ellipse at center, #081305 35%, #19370c 100%);
+}
+
+h1, h2, h3, header .title {
+  font-family: "Xbox Display", "Xbox Book", system-ui, sans-serif;
+}
+
+#query,
+#create-pin-form #new-pin-title,
+#pinterest-board-url {
+  font-family: inherit;
+}
+a, .pin { color: var(--xbox-green); }
+a:visited { color: #c1dba5; }
+
+header {
+  position: sticky;
+  background:
+    linear-gradient(125deg, transparent 25%, #9aff3033 25% 25.5%, transparent 25.5% 74.5%, #9aff3033 74.5% 75%, transparent 75%),
+    repeating-linear-gradient(0deg, #b8ff4b0d 0 1px, transparent 1px 5px),
+    linear-gradient(#345916, #0c1807);
+  border-bottom: 2px solid #a9f43b;
+  box-shadow: inset 0 -5px #a9f43b26, 0 3px 18px #8df62b42;
+}
+
+header .inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+}
+
+header .title {
+  color: var(--xbox-green);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px #a9ff4c70;
+}
+
+.header-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem clamp(0.4rem, 1.5vw, 1rem);
+  width: min(100%, 50rem);
+}
+
+@media (min-width: 46rem) {
+  .header-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+header .header-nav button {
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  color: var(--xbox-green);
+  font-family: "Xbox Display", "Xbox Book", system-ui, sans-serif;
+  font-weight: 400;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.header-nav .icon { display: none; }
+
+.header-nav button::before {
+  content: "";
+  aspect-ratio: 1;
+  border: 1px solid #b0e85d;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 36%, #172707 32%, #518e20 56%, #bbf765 78%, #294e13 82%);
+  box-shadow: 0 0 5px #abff4970;
+}
+
+.header-nav button::after {
+  content: attr(aria-label);
+  min-width: 0;
+  padding: 0.2rem 0.45rem;
+  background: linear-gradient(180deg, #59973a, #245e12 43%, #17420b);
+  box-shadow: inset 0 1px #a7e46480, inset 0 -1px #67a93c99;
+  clip-path: polygon(0 0, calc(100% - 0.25rem) 0, 100% 0.25rem, 100% 100%, 0.25rem 100%, 0 calc(100% - 0.25rem));
+  overflow-wrap: anywhere;
+}
+
+header .header-nav button:hover,
+header .header-nav button:focus-visible {
+  color: #172104;
+  box-shadow: none;
+}
+
+header .header-nav button:focus-visible {
+  outline: 2px solid var(--xbox-green);
+  outline-offset: 2px;
+}
+
+.header-nav button:is(:hover, :focus-visible)::before {
+  background: radial-gradient(circle at 43% 38%, #f8ffb0, #caff4a 48%, #568b15 70%, #aafa4f 81%);
+  box-shadow: 0 0 10px #baff55c7;
+}
+
+.header-nav button:is(:hover, :focus-visible)::after {
+  background: linear-gradient(180deg, #f4ff9a, #d6fd45 47%, #a6cf22);
+  box-shadow: inset 0 1px #fffcc7, inset 0 -1px #e7ff66;
+}
+
+.icon { filter: grayscale(1) brightness(1.55); }
+
+#account {
+  position: absolute;
+  right: max(0.75rem, calc((100% - 90rem) / 2));
+  top: calc(100% + 0.5rem);
+  max-width: calc(100vw - 1.5rem);
+}
+
+main {
+  width: min(90rem, 100%);
+  padding: 1rem clamp(0.75rem, 3vw, 2rem);
+}
+
+footer { padding: 0.75rem 0.75rem 4.5rem; }
+
+#search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 0.5rem;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--xbox-border);
+  background: linear-gradient(165deg, #294819, var(--xbox-surface) 62%);
+  box-shadow: inset 3px 0 var(--xbox-green), inset 0 -3px #8bdb302b;
+}
+
+#search > br, header > hr { display: none; }
+
+.search-box {
+  flex: 1 0 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+}
+
+#query {
+  width: 100%;
+  max-width: none;
+  font-size: 1rem;
+}
+
+.panel,
+.panel.inset,
+.pin,
+#feed-heading,
+dialog,
+#create-pin-form #preview span {
+  background: var(--xbox-surface);
+  color: var(--xbox-text);
+  border: 1px solid var(--xbox-border);
+  border-radius: 0;
+}
+
+.panel::before, .panel.inset::before { content: none; }
+
+#feed-heading, .detail-card, dialog.panel {
+  border-top: 2px solid var(--xbox-green);
+  background: linear-gradient(145deg, #294718, var(--xbox-surface) 13rem);
+}
+
+#feed-heading, .detail-card {
+  box-shadow: inset 3px 0 #9dee454d;
+}
+
+.pin p {
+  padding: 0.4rem 0.65rem 0.45rem;
+  background: linear-gradient(135deg, #436921, #233b10 28%, #14250b 85%);
+  box-shadow: inset 0 1px #a9f43b40;
+  text-decoration: none;
+}
+
+.pin {
+  color: var(--xbox-green);
+  overflow: hidden;
+  box-shadow: 0 2px 8px #0006;
+}
+
+.pin:not(.collection-card) {
+  --pin-cut: 10px;
+  --pin-corner: var(--xbox-border);
+  clip-path: polygon(
+    0 0, calc(100% - var(--pin-cut)) 0, 100% var(--pin-cut),
+    100% 100%, var(--pin-cut) 100%, 0 calc(100% - var(--pin-cut))
+  );
+  text-decoration: none;
+}
+
+.pin:not(.collection-card)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(45deg, var(--pin-corner) 7.5px, transparent 8.5px) bottom left,
+    linear-gradient(225deg, var(--pin-corner) 7.5px, transparent 8.5px) top right;
+  background-size: var(--pin-cut) var(--pin-cut);
+  background-repeat: no-repeat;
+}
+
+.pin p, #detail-image { border-color: var(--xbox-border); }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--xbox-border);
+}
+
+input:not([type="checkbox"]),
+textarea,
+select,
+button:not(.pin),
+input::file-selector-button {
+  background: var(--xbox-control);
+  color: var(--xbox-text);
+  border: 1px solid var(--xbox-border);
+  border-radius: 0;
+  font-family: inherit;
+}
+
+input::file-selector-button {
+  background-image: linear-gradient(180deg, #b7ff3c30 0 1px, #a9ff341a 1px 48%, transparent 49%);
+  padding: 0.35rem 0.65rem;
+}
+
+#search #query { padding: 0.5rem 0.7rem; }
+
+button.red { --xbox-button-hue: 7; }
+button.blue { --xbox-button-hue: 211; }
+button.green { --xbox-button-hue: 116; }
+button.teal { --xbox-button-hue: 169; }
+
+button:not(.pin, .header-nav button) {
+  --button-hue: var(--xbox-button-hue, 89);
+  --button-glow: hsl(var(--button-hue) 93% 68%);
+  --button-track: linear-gradient(
+    hsl(var(--button-hue) 46% 39%),
+    hsl(var(--button-hue) 53% 23%) 48%,
+    hsl(var(--button-hue) 55% 15%)
+  );
+  min-height: 1.75rem;
+  padding: 0.3rem 0.65rem;
+  border: 0;
+  background: var(--button-track);
+  clip-path: polygon(0 0, calc(100% - 0.3rem) 0, 100% 0.3rem, 100% 100%, 0 100%);
+  color: hsl(var(--button-hue) 85% 89%);
+  cursor: pointer;
+}
+
+button:not(.pin, .header-nav button):enabled:is(:hover, :focus-visible) {
+  --button-track: linear-gradient(
+    hsl(var(--button-hue) 96% 85%),
+    var(--button-glow) 48%,
+    hsl(var(--button-hue) 66% 49%)
+  );
+  color: #0b1605;
+}
+
+button:not(.pin, .header-nav button):enabled:is(:hover, :focus-visible) .icon {
+  filter: grayscale(1) brightness(0.5);
+}
+
+.caution, .image-wrapper #ai-label {
+  background-color: #502c24;
+  color: #ffe7df;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.pin:hover { border-color: var(--xbox-green); }
+
+.pin:not(.collection-card):is(:hover, :focus-visible),
+#grid .pin-selected {
+  --pin-corner: var(--xbox-green);
+}
+
+:focus-visible {
+  outline: 2px solid var(--xbox-green);
+  outline-offset: 2px;
+}
+
+button:not(.pin, .header-nav button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
+
+#grid .pin-selected {
+  outline-color: var(--xbox-green);
+  box-shadow: inset 0 0 0 1px var(--xbox-green);
+}
+
+.pin:not(.collection-card):focus-visible {
+  outline-offset: -3px;
+}
+
+#grid .pin-selected:focus-visible { outline-color: #fff; }
+
+#detail-tags a, #status-bar {
+  background: var(--xbox-control);
+  color: var(--xbox-green);
+}
+
+.collection-preview .empty-collection::after {
+  background:
+    radial-gradient(circle, #6b8b4533 1px, transparent 1px) 0 0 / 6px 6px,
+    var(--xbox-control);
+}
+
+dialog::backdrop { background: #050905cc; }
