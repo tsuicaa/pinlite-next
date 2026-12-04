@@ -1,0 +1,245 @@
+@font-face {
+  font-family: "Silkscreen";
+  src: url("../fonts/silkscreen-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --ng-width: 62rem;
+  --ng-frame: #101216;
+  --ng-steel: #3d4147;
+  --ng-inset: #181b21;
+  --ng-text: #e0e2e5;
+  --ng-amber: #ffb539;
+  --ng-gold: linear-gradient(#fbe9b6 0%, #f7c401 49%, #8e6003 100%);
+  --ng-ridges: repeating-linear-gradient(135deg, #595857 0 1px, transparent 1px 4px);
+}
+
+body {
+  margin: 0;
+  color: var(--ng-text);
+  background:
+    linear-gradient(#444343 0 8rem, #2f3238 24rem),
+    #2f3238;
+  font: 0.875rem/1.35 Arial, Helvetica, sans-serif;
+}
+
+body:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ng-ridges);
+  z-index: -1;
+}
+
+a, .pin { color: var(--ng-amber); }
+a:visited { color: #e2a76e; }
+
+h1, h2, h3, #query,
+#create-pin-form #new-pin-title, #pinterest-board-url {
+  font-family: inherit;
+}
+
+header, main {
+  width: min(calc(100% - 1rem), var(--ng-width));
+  border: 1px solid var(--ng-frame);
+  box-shadow: 0 0 0 1px #555961, 0 2px 6px #000b;
+}
+
+header {
+  position: relative;
+  margin: 0.75rem auto 0;
+  padding: 0.4rem;
+  background: var(--ng-steel);
+  border-radius: 0.45rem 0.45rem 0 0;
+  corner-shape: bevel;
+}
+
+header .inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+}
+
+header .inner > a:first-child {
+  padding: 0.45rem 0.75rem;
+  background: var(--ng-gold);
+  border: 2px inset #13151a;
+  border-radius: 0.25rem;
+  box-shadow: inset 0 0 10px 1px rgba(0, 0, 0, 0.83);
+}
+
+header .title {
+  margin: 0;
+  color: #171208;
+  font: 900 clamp(1.05rem, 3vw, 1.65rem)/1.2  "Silkscreen", Arial, Helvetica, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 0 5px #fff;
+}
+
+header .title img { vertical-align: middle; }
+header .title sup { font-size: 0.6em; }
+header > hr, body > hr { display: none; }
+
+.header-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+header .header-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: auto;
+  height: auto;
+  min-height: 1.75rem;
+  padding-inline: 0.4rem;
+}
+
+.header-nav button::after { content: attr(aria-label); }
+.header-nav .icon { width: 0.85rem; height: 0.85rem; }
+
+#account {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  max-width: 100%;
+}
+
+#account input { max-width: 100%; }
+
+main {
+  padding: 0.55rem;
+  background: #21252a;
+}
+
+footer {
+  padding: 0.65rem 0.75rem 4rem;
+  color: #d7d9de;
+}
+
+#search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.55rem;
+  background: var(--ng-steel);
+  border: 1px solid var(--ng-frame);
+  box-shadow: inset 0 1px #60646a, inset 2px 0 #a97600;
+  border-radius: 5px;
+  corner-shape: bevel;
+}
+
+#search > br { display: none; }
+.search-box {
+  flex: 1 0 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+}
+
+#query {
+  width: 100%;
+  max-width: none;
+  background: #211b1b;
+  font-size: 0.875rem;
+}
+
+@media (min-width: 52rem) {
+  main {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    column-gap: 0.6rem;
+    align-content: start;
+  }
+
+  main > :not(.search) { grid-column: 2; min-width: 0; }
+  main > hr { display: none; }
+  main > .search { grid-area: 1 / 1 / span 6; align-self: start; }
+
+  .search #search { display: grid; text-align: left; }
+  .search .search-box { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+}
+
+.panel, .panel.inset, dialog, #feed-heading, #collections-panel,
+#create-pin-form #preview span {
+  color: var(--ng-text);
+  background: var(--ng-steel);
+  border: 1px solid var(--ng-frame);
+  box-shadow: inset 0 1px #5b5e63, inset 0 -2px #a97600;
+}
+
+.panel::before, .panel.inset::before { content: none; }
+#feed-heading, #collections-panel { padding: 0.4rem; }
+
+#feed-heading > h2, #collections-panel > h2, .detail-card h2 {
+  margin: 0 0 0.35rem;
+  padding: 0.3rem 0.4rem;
+  color: var(--ng-amber);
+  background: var(--ng-ridges), linear-gradient(#4b4f55, #292d31);
+  border-bottom: 1px solid var(--ng-frame);
+  font-size: 0.875rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.pin {
+  padding: 0.25rem;
+  background: var(--ng-inset);
+  border: 1px solid #101216;
+  box-shadow: inset 0 0 0 1px #545a62, inset 0 -2px #805a11;
+  text-decoration: none;
+}
+
+.pin > img { outline: 1px solid #c5c6c8; outline-offset: -1px; }
+.pin p { border-color: #3e4248; font-size: 0.8rem; }
+.pin:hover { box-shadow: inset 0 0 0 1px var(--ng-amber); }
+.pin:hover p { text-decoration: underline; }
+
+hr { border: 0; border-top: 1px solid #4f5259; }
+
+input:not([type="checkbox"]), textarea, select {
+  color: var(--ng-text);
+  background: var(--ng-inset);
+  border: 1px solid #60636a;
+  font-family: inherit;
+}
+
+button:not(.pin) {
+  --ng-button: var(--ng-gold);
+  padding: 0.25rem 0.45rem;
+  color: #1d1305;
+  background: var(--ng-button);
+  border: 1px solid #0b0c0e;
+  border-radius: 0.2rem;
+  box-shadow: 0 1px 1px #0009;
+  font: 700 0.75rem/1.2 "Silkscreen", Arial, Helvetica, sans-serif;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-shadow: 
+    -1px -1px 1px rgba(0, 0, 0, 0.4),
+     1px  1px 1px rgba(255, 255, 255, 0.65);
+}
+
+button.red { --ng-button: linear-gradient(#a65d50, #562b25); color: #fff1b8; }
+button.blue { --ng-button: linear-gradient(#697e95, #303f53); color: #fff1b8; }
+button.green, button.teal { --ng-button: linear-gradient(#668346, #344824); color: #fff1b8; }
+button:not(.pin):enabled:hover { filter: brightness(1.16); }
+button:not(.pin):disabled { opacity: 0.55; cursor: default; }
+.caution, .image-wrapper #ai-label { background: #562b25; color: #fff1b8; }
+
+#detail-tags a, #status-bar { background: var(--ng-inset); }
+.collection-preview .empty-collection::after {
+  background: var(--ng-ridges), var(--ng-steel);
+}
+
+:focus-visible { outline: 2px solid var(--ng-amber); outline-offset: 2px; }
+#grid .pin-selected { outline-color: var(--ng-amber); }
+dialog::backdrop { background: #0b0c0ec9; }

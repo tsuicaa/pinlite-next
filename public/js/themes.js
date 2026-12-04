@@ -9,6 +9,8 @@
     ao3: '/static/themes/ao3.css',
     geocities: '/static/themes/geocities.css',
     'og-xbox': '/static/themes/og-xbox.css',
+    deviantart: '/static/themes/deviantart.css',
+    newgrounds: '/static/themes/newgrounds.css',
   };
 
   let selected = 'classic';

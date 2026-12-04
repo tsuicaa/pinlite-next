@@ -605,20 +605,13 @@ button:disabled {
   font-size: 1em;
 }
 
-#status-bar {
-  z-index: 1;
+#report-status {
   position: fixed;
-  top: -100px;
-  width: min(440px, calc(100% - 72px));
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-  animation: slideInTop 0.2s linear forwards;
-  background-color: #71aaff;
-}
-
-#status-bar p {
-  margin: 0;
+  bottom: 0;
+  left: 0;
+  color: #fff;
+  width: 100%;
+  padding: 1rem;
 }
 
 @keyframes slideInTop {
