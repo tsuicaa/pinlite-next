@@ -11,6 +11,7 @@
     'og-xbox': '/static/themes/og-xbox.css',
     deviantart: '/static/themes/deviantart.css',
     newgrounds: '/static/themes/newgrounds.css',
+    'club-penguin': '/static/themes/club-penguin.css',
   };
 
   let selected = 'classic';
