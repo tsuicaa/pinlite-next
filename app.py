@@ -1014,6 +1014,30 @@ def edit_pin(pin_id):
     if not isinstance(description, str) or len(description) > 10000:
         return jsonify(error="Description must be max 10000 characters"), 400
 
+    source_url = None
+
+    if "source_url" in data:
+        source_url = data["source_url"]
+
+        if source_url is not None and not isinstance(source_url, str):
+            return jsonify(error="Source URL must be text"), 400
+
+        source_url = (source_url or "").strip() or None
+
+        if source_url:
+            try:
+                source = urlsplit(source_url)
+                if (
+                    len(source_url) > 4096
+                    or source.scheme not in ("http", "https")
+                    or not source.hostname
+                    or source.username is not None
+                    or source.password is not None
+                ):
+                    raise ValueError
+            except ValueError:
+                return jsonify(error="Enter a valid HTTP or HTTPS source link"), 400
+
     try:
         tags = normalize_tags(data["tags"]) if "tags" in data else None
     except ValueError as error:
@@ -1037,6 +1061,8 @@ def edit_pin(pin_id):
         pin.title = title.strip()
         pin.visibility = visibility
         pin.description = description.strip()
+        if "source_url" in data:
+            pin.source_url = source_url
         if tags is not None:
             replace_tags(db, pin.id, tags)
 
@@ -1044,6 +1070,7 @@ def edit_pin(pin_id):
             "id": str(pin.id),
             "title": pin.title,
             "description": pin.description,
+            "source_url": pin.source_url,
             "visibility": pin.visibility,
             "tags": get_tags(db, pin.id),
         }

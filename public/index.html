@@ -123,6 +123,17 @@
                     <div class="panel inset" hidden><p id="detail-description"></p></div>
                     
                     <textarea id="pin-edit-description" form="pin-edit-form" maxlength="10000" rows="5" hidden></textarea>
+                    <div id="pin-edit-source-field" hidden>
+                        <label for="pin-edit-source">Source URL</label><br>
+                        <input
+                            id="pin-edit-source"
+                            form="pin-edit-form"
+                            type="url"
+                            maxlength="4096"
+                            placeholder="https://example.com/original"
+                        >
+                        <small>Leave blank to remove the source.</small>
+                    </div>
                     <p id="detail-tags"></p>
                     <div id="pin-edit-tags-field" hidden>
                         <label for="pin-edit-tags">Tags</label><br>

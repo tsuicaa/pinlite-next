@@ -8,6 +8,7 @@
   const visibility = get("pin-edit-visibility");
   const status = get("pin-actions-status");
   const tags = get("pin-edit-tags");
+  const sourceUrl = get("pin-edit-source");
 
   let pin = null;
   let busy = false;
@@ -28,6 +29,7 @@
     get("pin-edit-cancel").hidden = !editing;
     get("detail-tags").hidden = editing;
     get("pin-edit-tags-field").hidden = !editing;
+    get("pin-edit-source-field").hidden = !editing;
   }
 
   function render() {
@@ -52,6 +54,22 @@
         return link;
       })
     );
+
+    sourceUrl.value = pin.source_url || "";
+
+    const sourceLink = get("source-link");
+    sourceLink.hidden = true;
+    sourceLink.removeAttribute("href");
+
+    if (pin.source_url) {
+      try {
+        const url = new URL(pin.source_url);
+        if (["http:", "https:"].includes(url.protocol)) {
+          sourceLink.href = url.href;
+          sourceLink.hidden = false;
+        }
+      } catch {}
+    }
 
     title.value = pin.title;
     description.value = pin.description;
@@ -143,6 +161,7 @@
     update("PATCH", {
       title: title.value.trim(),
       description: description.value,
+      source_url: sourceUrl.value.trim(),
       visibility: visibility.value,
       tags: tags.value.split(",").map(tag => tag.trim()).filter(Boolean),
     });
